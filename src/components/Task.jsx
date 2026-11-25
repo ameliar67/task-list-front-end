@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 
 import './Task.css';
 
-const Task = ({ id, title, isComplete, isToggleComplete }) => {
+const Task = ({ id, title, isComplete, isToggleComplete, deleteTask }) => {
   const buttonClass = isComplete ? 'tasks__item__toggle--completed' : '';
 
   return (
@@ -14,7 +14,7 @@ const Task = ({ id, title, isComplete, isToggleComplete }) => {
       >
         {title}
       </button>
-      <button className="tasks__item__remove button">x</button>
+      <button onClick={() => deleteTask(id)} className="tasks__item__remove button">x</button>
     </li>
   );
 };
@@ -24,6 +24,7 @@ Task.propTypes = {
     title: PropTypes.string.isRequired,
     isComplete: PropTypes.bool.isRequired,
     isToggleComplete: PropTypes.func.isRequired,
+    deleteTask: PropTypes.func.isRequired
 };
 
 export default Task;
