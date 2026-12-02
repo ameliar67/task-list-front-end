@@ -10,7 +10,7 @@ const TaskList = ({ tasks, isToggleComplete, deleteTask }) => {
           key={task.id}
           id={task.id}
           title={task.title}
-          isComplete={task.isComplete}
+          isComplete={task.is_complete}
           isToggleComplete={isToggleComplete}
           deleteTask={deleteTask}
         />
@@ -25,11 +25,11 @@ TaskList.propTypes = {
     PropTypes.shape({
       id: PropTypes.number.isRequired,
       title: PropTypes.string.isRequired,
-      isComplete: PropTypes.bool.isRequired
-    })
+      isComplete: PropTypes.bool.isRequired,
+    }),
   ).isRequired,
   isToggleComplete: PropTypes.func.isRequired,
-  deleteTask: PropTypes.func.isRequired
+  deleteTask: PropTypes.func.isRequired,
 };
 
 export default TaskList;
