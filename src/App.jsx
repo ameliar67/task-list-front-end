@@ -14,11 +14,12 @@ const App = () => {
   };
 
   const completeTaskAPI = (id) => {
-    return axios.patch(`${kbaseURL}/${id}/mark_complete`);
-  };
-
-  const uncompleteTaskAPI = (id) => {
-    return axios.patch(`${kbaseURL}/${id}/mark_incomplete`);
+    const taskCompleted = tasks.isToggleComplete;
+    if (!taskCompleted) {
+      return axios.patch(`${kbaseURL}/${id}/mark_complete`);
+    } else {
+      return axios.patch(`${kbaseURL}/${id}/mark_incomplete`);
+    }
   };
 
   const deleteTask = (id) => {
@@ -30,35 +31,15 @@ const App = () => {
   };
 
   const toggleComplete = (id) => {
-    const taskCompleted = tasks.filter((task) => task.id === id);
-    if (!taskCompleted) {
-      return completeTaskAPI(id).then(() => {
-        console.log(tasks);
-        setTasks((tasks) => {
-          return tasks.map((task) =>
-            task.id === id ? { ...task, is_complete: !task.is_complete } : task,
-          );
-        });
+    return completeTaskAPI(id).then(() => {
+      console.log(tasks);
+      setTasks((tasks) => {
+        return tasks.map((task) =>
+          task.id === id ? { ...task, is_complete: !task.is_complete } : task,
+        );
       });
-    } else {
-      return uncompleteTaskAPI(id).then(() => {
-        console.log(tasks);
-        setTasks((tasks) => {
-          return tasks.map((task) =>
-            task.id === id ? { ...task, is_complete: !task.is_complete } : task,
-          );
-        });
-      });
-    }
+    });
   };
-
-  // const handlePetCat = (id) => {
-  //   return petCatAPI(id).then(() => {
-  //     setCatData((catData) => {
-  //       return catData.map((cat) => (cat.id === id ? petCat(cat) : cat));
-  //     });
-  //   });
-  // };
 
   useEffect(() => {
     axios
