@@ -1,9 +1,26 @@
 import TaskList from './components/TaskList.jsx';
+import NewTaskForm from './components/NewTaskForm.jsx';
 import './App.css';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 
 const kbaseURL = 'http://127.0.0.1:5000/tasks';
+
+const createNewTaskAPI = (data) => {
+  return axios.post(kbaseURL, { description: '', ...data })
+    .then((result) => {
+      return convertFromAPI(result.data);
+    });
+};
+const convertFromAPI = apiTask => {
+  const newTask = {
+    ...apiTask,
+    title: apiTask.title ? apiTask.title : 'Unknown',
+    taskId: apiTask.task_id ? apiTask.task_id : null,
+    isComlete: apiTask.is_comlete
+  };
+  return newTask;
+};
 
 const App = () => {
   const [tasks, setTasks] = useState([]);
@@ -14,8 +31,8 @@ const App = () => {
   };
 
   const completeTaskAPI = (id) => {
-    const taskCompleted = tasks.isToggleComplete;
-    if (!taskCompleted) {
+    const task = tasks.find((task) => task.id === id);
+    if (!task.is_complete) {
       return axios.patch(`${kbaseURL}/${id}/mark_complete`);
     } else {
       return axios.patch(`${kbaseURL}/${id}/mark_incomplete`);
@@ -41,6 +58,16 @@ const App = () => {
     });
   };
 
+  const handleNewTask = (data) => {
+    createNewTaskAPI(data)
+      .then(newTask => {
+        setTasks(taskData => [...taskData, newTask]);
+      }).catch(error => {
+        console.log(error);
+        setErrorMessage(<section>{error.response?.data?.details ?? 'Could not create task'}</section>);
+      });
+  };
+
   useEffect(() => {
     axios
       .get(kbaseURL)
@@ -62,13 +89,14 @@ const App = () => {
       <main>
         <p>{errorMessage}</p>
         <div>
-          {
-            <TaskList
-              tasks={tasks}
-              deleteTask={deleteTask}
-              isToggleComplete={toggleComplete}
-            />
-          }
+
+          <NewTaskForm onNewTask={handleNewTask} />
+          <TaskList
+            tasks={tasks}
+            deleteTask={deleteTask}
+            isToggleComplete={toggleComplete}
+          />
+
         </div>
       </main>
     </div>
